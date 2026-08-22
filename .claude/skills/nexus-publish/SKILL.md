@@ -180,12 +180,27 @@ booleans and short slices instead of dumping raw HTML or full field values.
    - **"Archive existing file"** is optional: leave it unchecked to keep the previous version
      downloadable (rollback); check it to hide the old file.
    - The form uses custom controls (headless-UI combobox, custom checkboxes) that ignore synthetic
-     `.click()`. Use real `computer` clicks (by `ref`) for those; use the React value-setter + `input`
-     event only for plain text/textarea fields.
+     `.click()`. Use real `computer` clicks for those; use the React value-setter + `input`
+     event only for plain text/textarea fields. **`find`→`ref` can map to the wrong adjacent
+     control** (a ref labelled "update mod version" toggled "archive" instead) — after every toggle
+     click, re-read `aria-checked` on the specific node and retry. A scaled **coordinate** click
+     computed from the element's `getBoundingClientRect()` (× screenshot/`innerWidth` factor, ~1.013)
+     proved more reliable than `ref` for the 20px checkboxes.
+   - The **file-version field mis-parses** the archive name — it filled `1` from `LastSwing-1.0.1.zip`.
+     Set it explicitly to the full csproj version and verify it reads e.g. `1.0.1`, not `1`.
+   - For "Update existing file", the **"Select existing file" combobox is required**: **Save file stays
+     disabled** until you bind the update to the existing file. Selecting it is also what overwrites
+     the display name (above), so fix the name *after* picking the target.
 5. Add the player-facing changelog. Describe the **symptom**, not the Harmony patch —
    `mods/<ModName>/CHANGELOG.md` is written for us, the Nexus changelog is for players.
 6. Update the description only if the release changes what it says.
-7. Verify per §3, then confirm the new file shows on the public Files tab.
+7. Verify per §3, then confirm the new file shows on the public Files tab. **`fetch()` of a full
+   public page can come back stripped to `{}`** (content filter on large HTML) — instead **navigate
+   the tab** to `?tab=files` / `?tab=description` and read `document.body.innerText`, returning only
+   booleans (a bare `1.0.1` in a return value can itself trip `[BLOCKED: JWT token]`). Confirm the
+   Main file version, the mod headline version, and that the old file is gone from Main. Note the
+   editor's `Page.captureScreenshot` intermittently times out mid-flow — when it does, drive and
+   verify entirely through JS DOM reads rather than waiting on screenshots.
 
 **Ask before uploading.** A new file is public distribution. Show the user the archive path,
 version and changelog text, and wait for a clear yes.
