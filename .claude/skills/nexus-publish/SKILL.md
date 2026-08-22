@@ -65,7 +65,7 @@ Edit tabs: `/edit/general`, `/edit/media`, `/edit/files`, `/edit/requirements`,
 
 ---
 
-## 2. How the form actually works — three traps
+## 2. How the form actually works — four traps
 
 These have each caused a silent failure. Do not trust the editor.
 
@@ -118,6 +118,23 @@ SCEditor rewrites `[hr]` to `[line]`, renders a rule in the editor, and **Nexus 
 [color=#7A6A9B]────────────────────────────────────────[/color]
 ```
 
+### Uploading a file — never click the upload control (it freezes the tab)
+
+Clicking the **"Add file"/"Update"** button or the drop zone opens the **native OS file dialog**,
+which lives outside the page. Browser automation cannot see or drive it, and the tab's renderer
+**freezes** — `computer` screenshots start timing out — until the dialog is dismissed. This is the
+"you can't upload files" wall. Do **not** click it. Set the file straight onto the hidden
+`<input type=file>` instead:
+
+1. `find` the archive input to get its ref — the "Add file" input, `accept=".rar,.zip,.7z,.exe,.omod"`.
+2. `mcp__claude-in-chrome__file_upload{ ref, paths:["…/mods/<Mod>/dist/<Mod>-<ver>.zip"] }` — this
+   injects the file via CDP `setFileInputFiles` and fires the `change` event, with **no dialog**.
+
+Requirements: a real `<input type=file>` to target, and a **local path the session can read** (the
+packed zip in `dist/`). The file-details form then appears in-page — fill it per Mode A. This is *the*
+way to upload; the native picker is otherwise a hard wall. (`javascript_tool` DOM reads keep working
+even while the renderer won't screenshot, so drive/verify the form fields through the DOM if needed.)
+
 ---
 
 ## 3. Verify on the live page. Always.
@@ -151,10 +168,20 @@ booleans and short slices instead of dumping raw HTML or full field values.
    archive in `dist/` is named from the csproj.
 2. **Confirm the archive exists** in `dist/` and its layout is
    `BepInEx/plugins/<ModName>/<ModName>.dll`.
-3. Go to `/edit/files`. The file input accepts `.rar .zip .7z .exe .omod`, max 20GB, one at a
-   time. Attach with `mcp__claude-in-chrome__file_upload`.
-4. Set **name**, **version**, and **category** (`Main` for a normal release). Use the
-   `Update` action on the existing file if replacing rather than adding.
+3. Go to `/edit/files`. Attach the `dist/` zip by setting it on the file input, **not** by clicking
+   the upload control — see §2 "Uploading a file" (native picker freezes the tab).
+4. Fill the file-details form. For a version bump, choose **Upload type → "Update existing file"** and
+   pick the current file in its dropdown (this keeps auto-updates seamless); or "Add as new file" for
+   an independent file. Then set **category** (`Main` for a normal release) and **version**. Gotchas
+   that have bitten:
+   - Selecting the existing-file-to-update **overwrites the display name back to the old file's name** —
+     re-set the display name to the new version afterwards.
+   - Tick **"Update mod version to match this file's version"** or the mod page keeps the old version.
+   - **"Archive existing file"** is optional: leave it unchecked to keep the previous version
+     downloadable (rollback); check it to hide the old file.
+   - The form uses custom controls (headless-UI combobox, custom checkboxes) that ignore synthetic
+     `.click()`. Use real `computer` clicks (by `ref`) for those; use the React value-setter + `input`
+     event only for plain text/textarea fields.
 5. Add the player-facing changelog. Describe the **symptom**, not the Harmony patch —
    `mods/<ModName>/CHANGELOG.md` is written for us, the Nexus changelog is for players.
 6. Update the description only if the release changes what it says.
