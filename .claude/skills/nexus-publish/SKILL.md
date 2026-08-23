@@ -40,9 +40,11 @@ of the edit form and modify that.
 | Last Swing | 122 | `lastswing` |
 | Transplant | 126 | `transplant` |
 | Mod Nook | 127 | `modnook` |
+| Purrtastic Palette | 142 | `purrtasticpalette` |
 
 Config files are `BepInEx/config/com.dirtyredz.moonlightpeaks.<suffix>.cfg`.
-BiggerUI is unpublished.
+BiggerUI is unpublished. Fangtastic Palette is published too — **fill its ID here when you next touch it**
+(not captured yet). This table has been stale before; confirm the ID from the mod's edit URL.
 
 ---
 
@@ -183,16 +185,39 @@ booleans and short slices instead of dumping raw HTML or full field values.
      `.click()`. Use real `computer` clicks for those; use the React value-setter + `input`
      event only for plain text/textarea fields. **`find`→`ref` can map to the wrong adjacent
      control** (a ref labelled "update mod version" toggled "archive" instead) — after every toggle
-     click, re-read `aria-checked` on the specific node and retry. A scaled **coordinate** click
-     computed from the element's `getBoundingClientRect()` (× screenshot/`innerWidth` factor, ~1.013)
-     proved more reliable than `ref` for the 20px checkboxes.
+     click, re-read `aria-checked` on the specific node and retry.
    - The **file-version field mis-parses** the archive name — it filled `1` from `LastSwing-1.0.1.zip`.
      Set it explicitly to the full csproj version and verify it reads e.g. `1.0.1`, not `1`.
    - For "Update existing file", the **"Select existing file" combobox is required**: **Save file stays
      disabled** until you bind the update to the existing file. Selecting it is also what overwrites
      the display name (above), so fix the name *after* picking the target.
+
+   **Known-good sequence for Mode A (verified 2026-08-23 on Purrtastic 142 → 1.1.1).** The whole
+   file-details form is React/headless-UI and the renderer freezes for screenshots mid-flow, so drive
+   it through the DOM. `file_upload` on the "Add file" input (`accept=".rar,.zip,.7z,.exe,.omod"`)
+   makes the form appear with **"Update existing file" already selected**; then:
+   1. **Open the "Select existing file" combobox — clicks do NOT open it.** Real `computer` left_clicks
+      on it did nothing (`aria-expanded` stayed false). What worked: `document.getElementById('<combo>').focus()`
+      via `javascript_tool`, then a `computer` **key `Down`** (ArrowDown opens the headless-UI listbox),
+      then read `[role=option]` — the current file (`"<Mod> X.Y.Z (X.Y.Z)"`) is auto-highlighted — then
+      `computer` key `Return` to select it.
+   2. **Selecting the existing file resets two fields** (not just the display name): it puts the display
+      name back to the OLD file's name **and silently unchecks "Update mod version to match".** After
+      selecting, re-set the display name (React value-setter) AND re-check "update mod version" — verify
+      `aria-checked === "true"` on that specific node.
+   3. **Set `display-name` and `file-version`** with the React value-setter
+      (`Object.getOwnPropertyDescriptor(el.constructor.prototype,'value').set.call(el,v)` + `input`+`change`
+      events); assert `el.value === 'X.Y.Z'` by **boolean** (reading a bare version string back returns
+      `[BLOCKED: JWT token]` — the harness's token filter, see §3).
+   4. **Toggle the checkbox by computed coordinate, not `ref`.** Screenshot pixel = page coord ×
+      `(screenshotWidth / innerWidth)`. This run: `1568 / 1707 ≈ 0.919` (the old "~1.013" note here was
+      wrong/inverted — it's screenshot÷inner, ~0.92 at this window size, not 1.013). Compute from the
+      target's `getBoundingClientRect()` center, `left_click`, then re-read `aria-checked` and retry.
+   5. **Category** shows as a headless listbox button already reading `Main` for a normal release — leave it.
 5. Add the player-facing changelog. Describe the **symptom**, not the Harmony patch —
-   `mods/<ModName>/CHANGELOG.md` is written for us, the Nexus changelog is for players.
+   `mods/<ModName>/CHANGELOG.md` is written for us, the Nexus changelog is for players. Click
+   **"Add changelog"** — it reveals a **plain `<textarea id="file-changelog-text">`** (NOT the SCEditor
+   BBCode field; no `_sceditor` dance needed). Set it with the React value-setter + `input` event.
 6. Update the description only if the release changes what it says.
 7. Verify per §3, then confirm the new file shows on the public Files tab. **`fetch()` of a full
    public page can come back stripped to `{}`** (content filter on large HTML) — instead **navigate
@@ -201,9 +226,48 @@ booleans and short slices instead of dumping raw HTML or full field values.
    Main file version, the mod headline version, and that the old file is gone from Main. Note the
    editor's `Page.captureScreenshot` intermittently times out mid-flow — when it does, drive and
    verify entirely through JS DOM reads rather than waiting on screenshots.
+   - **The single most reliable final check is a `computer` screenshot of the PUBLIC mod page**
+     (`/mods/<id>`). The editor freezes for screenshots, but the **public page screenshots fine** — it
+     shows the header "Version X.Y.Z" and "Last updated <today>" plainly. Use this to confirm the number,
+     because reading the version as *text* returns `[BLOCKED: JWT token]` (§3) and can't be trusted.
+   - On `?tab=files`, a boolean like `/1\.1\.0/.test(bodyText)` is **ambiguous** — the old file is still
+     listed there (you didn't archive it), so it matches even on a correct release. Read the version off
+     the **main page header** (one "Version" stat) or the screenshot, not the files list.
+   - "Some files not scanned" on the fresh file is normal — Nexus's async virus scan clears on its own.
 
 **Ask before uploading.** A new file is public distribution. Show the user the archive path,
 version and changelog text, and wait for a clear yes.
+
+### Fast path (experimental) — in-page API instead of clicking the form
+
+The clicking flow above works but is ~15 fiddly calls (combobox-won't-open, coordinate checkbox
+clicks, screenshot freezes). A faster path exists and is worth developing on the next release.
+
+**What the upload actually hits.** Setting the file on the input fires the app's own upload to
+`https://api.nexusmods.com/v3/uploads/{uuid}` (an **internal** API, not the documented public
+API-key API — that one has *no* file-upload endpoint). Auth is the session's **httpOnly cookie + a
+Bearer JWT** for `v3`.
+
+**The safe way to go faster — call from *inside* the page, never extract the token.** A `fetch()` run
+via `javascript_tool` executes *as* the logged-in page, so its cookie/JWT auth rides along
+automatically and you never read or handle the token. Do **not** try to pull the JWT out to call the
+API "from outside": the harness deliberately returns `[BLOCKED: JWT token]` for token-shaped reads,
+and lifting auth tokens out of a browser is off-limits regardless. In-page fetch sidesteps all of that.
+
+**Two constraints keep it a hybrid, not pure-API:**
+1. **File bytes still need to enter the browser.** Page JS can't read a local disk path, so keep
+   CDP-injecting the zip with `file_upload` (as today). Only the *metadata → associate → commit* step
+   (the part that's annoying to click) becomes a direct in-page `fetch`.
+2. **The exact request shapes aren't captured yet.** On the 2026-08-23 run the network log caught only
+   the `OPTIONS` preflight to `v3/uploads/{uuid}` and a tracking `POST` (page reads clear on navigation,
+   and the PUT/commit weren't recorded).
+
+**TODO next release — capture, then codify.** Before the upload, call `read_network_requests{clear:true}`;
+then after `file_upload` and after each form step call it again, recording every `api.nexusmods.com/v3`
+request's **method, URL, and payload** (create-upload, the PUT of bytes, and the associate/commit call
+that carries version + category + changelog + update-existing-file). Write those shapes back into this
+section. Then implement the fast path: **CDP-inject the file → in-page `fetch` the create/commit calls →
+verify per §3**, with the click-driven Mode A as the fallback when the API shape has drifted.
 
 ## Mode B — restyle or fix a description
 
