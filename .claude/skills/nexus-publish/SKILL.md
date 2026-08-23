@@ -165,6 +165,22 @@ booleans and short slices instead of dumping raw HTML or full field values.
 
 ## 4. Mode A — update an existing mod (new file version)
 
+> ⚡ **PRIORITY — capture the upload API payloads on the NEXT upload, before anything else.** The fast
+> path (in-page `fetch`, see below) is blocked only on not knowing the request bodies, and they vanish
+> on navigation, so they must be grabbed *live* during a real upload — there is no other way to get them.
+> **Do this as the very first thing when an upload starts, and do not skip it:**
+> 1. `read_network_requests{clear:true}` right before you touch the form.
+> 2. Do the `file_upload`, then **immediately** `read_network_requests{urlPattern:"v3/uploads", limit:30}`
+>    — look for the `PUT` that carries the bytes (and any create-session `POST`), not just the `OPTIONS`.
+> 3. Fill the form, click **Save file**, then **before navigating anywhere** call
+>    `read_network_requests{urlPattern:"flamework/mods/save", limit:30}` and grab the `POST` — its request
+>    body is the commit shape (version + category + changelog + update-existing-file binding).
+> 4. Record each request's **method, URL, and full payload** into the "Fast path" section below, then
+>    implement the in-page-`fetch` fast path. Only after capture is done, proceed with the normal flow.
+>
+> Prior runs only ever caught the CORS `OPTIONS` preflights because the log was read too late / after a
+> navigation. Read with a **method/URL filter, before navigating**, or they're lost again.
+
 1. **Confirm the version.** `<Version>` in the csproj and `PluginVersion` in `Plugin.cs` must
    match, and the number moves only for a release (`12-versioning-and-release.md`). The
    archive in `dist/` is named from the csproj.
@@ -245,6 +261,9 @@ booleans and short slices instead of dumping raw HTML or full field values.
 version and changelog text, and wait for a clear yes.
 
 ### Fast path (experimental) — in-page API instead of clicking the form
+
+> Blocked only on capturing the request payloads — that is the ⚡ PRIORITY step at the top of Mode A.
+> Do the capture on the next real upload, fill in the shapes here, then this path replaces the clicking.
 
 The clicking flow above works but is ~15 fiddly calls (combobox-won't-open, coordinate checkbox
 clicks, screenshot freezes). A faster path exists and is worth developing on the next release.
