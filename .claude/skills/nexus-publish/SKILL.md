@@ -209,10 +209,16 @@ booleans and short slices instead of dumping raw HTML or full field values.
       (`Object.getOwnPropertyDescriptor(el.constructor.prototype,'value').set.call(el,v)` + `input`+`change`
       events); assert `el.value === 'X.Y.Z'` by **boolean** (reading a bare version string back returns
       `[BLOCKED: JWT token]` — the harness's token filter, see §3).
-   4. **Toggle the checkbox by computed coordinate, not `ref`.** Screenshot pixel = page coord ×
-      `(screenshotWidth / innerWidth)`. This run: `1568 / 1707 ≈ 0.919` (the old "~1.013" note here was
-      wrong/inverted — it's screenshot÷inner, ~0.92 at this window size, not 1.013). Compute from the
-      target's `getBoundingClientRect()` center, `left_click`, then re-read `aria-checked` and retry.
+   4. **Toggle the checkbox with the keyboard — most reliable (verified 2026-08-23, DR 144 → 1.2.0).**
+      `document.getElementById('<control>').focus()` (the headless-UI control is a focusable `<span
+      role=checkbox>`), then `computer` key **`Space`** — it flips `aria-checked` cleanly. This beats
+      coordinate clicking, which **missed twice** here: the page silently scrolls between the screenshot
+      and the click (a survey popup re-flowed the layout), so a coordinate read off one screenshot is
+      stale by the next call, and `getBoundingClientRect` disagreed with the visible position by ~100px.
+      *Fallback* if Space ever fails: screenshot pixel = page coord × `(screenshotWidth / innerWidth)`
+      (~0.919 at innerWidth 1707), `left_click` the `getBoundingClientRect` center, re-read `aria-checked`.
+      Same focus+`Space`/`Enter` pattern drives the "Select existing file" combobox (focus → `Down` →
+      `Return`) — keyboard is the reliable path through this whole React/headless-UI form.
    5. **Category** shows as a headless listbox button already reading `Main` for a normal release — leave it.
 5. Add the player-facing changelog. Describe the **symptom**, not the Harmony patch —
    `mods/<ModName>/CHANGELOG.md` is written for us, the Nexus changelog is for players. Click
@@ -262,12 +268,26 @@ and lifting auth tokens out of a browser is off-limits regardless. In-page fetch
    the `OPTIONS` preflight to `v3/uploads/{uuid}` and a tracking `POST` (page reads clear on navigation,
    and the PUT/commit weren't recorded).
 
-**TODO next release — capture, then codify.** Before the upload, call `read_network_requests{clear:true}`;
-then after `file_upload` and after each form step call it again, recording every `api.nexusmods.com/v3`
-request's **method, URL, and payload** (create-upload, the PUT of bytes, and the associate/commit call
-that carries version + category + changelog + update-existing-file). Write those shapes back into this
-section. Then implement the fast path: **CDP-inject the file → in-page `fetch` the create/commit calls →
-verify per §3**, with the click-driven Mode A as the fallback when the API shape has drifted.
+**Endpoints observed (2026-08-23, DR 144 → 1.2.0).** Two hosts are involved:
+- **File bytes → `api.nexusmods.com/v3/uploads/{uuid}`** — fired by `file_upload` setting the input.
+  (Only the `OPTIONS` preflight was captured; the PUT of bytes still eluded the network reader.)
+- **Metadata commit → `POST next.nexusmods.com/api/flamework/mods/save`** — fired by the **"Save file"**
+  button; this is the call that carries version + category + changelog + update-existing-file binding.
+  (Captured the `OPTIONS` 204 preflight; the POST body still not captured.)
+
+**Why bodies keep eluding capture:** `read_network_requests` here surfaced mostly the CORS **preflights**,
+not the real PUT/POST with payloads. Next run, to get the shapes: call `read_network_requests{clear:true}`
+immediately before "Save file", then read again right after with `urlPattern:"flamework/mods/save"` and
+look for the `POST` (method-filter, not just the OPTIONS), and likewise `v3/uploads` for the PUT — do it
+**before any navigation**, since the log clears on navigate.
+
+**The fast path once the `save` body is known:** run an in-page `fetch('https://next.nexusmods.com/api/
+flamework/mods/save', {method:'POST', credentials:'include', body:...})` via `javascript_tool` — it
+executes *as the logged-in page*, so its cookie + Bearer JWT ride along automatically and you **never read
+or handle the token** (token-shaped reads return `[BLOCKED: JWT token]` by design, and lifting auth out of
+the browser is off-limits). File bytes still enter via `file_upload` (page JS can't read a local path);
+only the metadata *commit* becomes the direct fetch, skipping the combobox/checkbox/Save-file clicking.
+Keep the click-driven Mode A above as the fallback when the payload shape drifts.
 
 ## Mode B — restyle or fix a description
 
