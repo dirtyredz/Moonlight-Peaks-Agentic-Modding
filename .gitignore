@@ -20,5 +20,5 @@ Desktop.ini
 *.swp
 
 # Structure-review gate markers (local only)
-.structure-review-pending
+.structure-review-pending*
 .structure-review-paused
