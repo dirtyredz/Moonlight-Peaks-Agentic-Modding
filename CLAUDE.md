@@ -25,7 +25,15 @@ Scope every sweep with `git ls-files --cached --others --exclude-standard` — i
 - **Commit identity:** `dirtyredz <7119499+dirtyredz@users.noreply.github.com>`. Never the work email (scrubbed 2026-08-20).
 - **Versioning:** bump `<Version>` in the mod's csproj only, only when publishing; first release is
   `1.0.0`. Never hardcode a version in `Plugin.cs`. See [docs/DECISIONS.md](docs/DECISIONS.md).
-- **Mod layout:** plugin `.cs` flat in `src/` (no `src/<ModName>/`); docs + `pack.ps1` at mod root.
+- **Mod layout:** `src/Plugin.cs` (the BepInEx entry point) sits beside the `.csproj`; every other
+  `.cs` lives in a responsibility folder — `src/game/` (Harmony patches, `Game*` bridges, behaviour
+  guards), `src/ui/` (panels, widgets, sprites, icons, fonts), `src/core/` (domain logic, state,
+  config, diagnostics). A small mod uses only the subset it needs; never scaffold an empty folder.
+  Still never `src/<ModName>/` — the repo already names the mod. Docs + `pack.ps1` at mod root.
+  Each mod's STRUCTURE.md declares this as an enforced `## Layout`, so a misplaced new file is
+  flagged at creation. Namespaces stay flat (`namespace <ModName>`) — folders do not become
+  namespaces. *(Superseded "plugin `.cs` flat in `src/`" on 2026-09-01, once mods reached 16–31
+  files and flat stopped being navigable.)*
 - **Read-before-you-code gates:** UI → `10`/`17`; colour → `16`; saves → `11`; Nexus page → `13`/`15`.
 - **Never publish** `save-backup-*/`, `dist/`, `bin/`, `obj/`, or decompiled game code.
 

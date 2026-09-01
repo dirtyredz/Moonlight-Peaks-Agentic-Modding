@@ -26,6 +26,22 @@ The root repo has no build; it's read. The *system* it documents — BepInEx plu
 version-single-source release chain, the Nexus page pipeline — is described in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Layout
+
+Deliberately **not** an enforced contract. The placement hook activates only on two or more declared
+homes, and this repo has exactly one — everything else it tracks is markdown:
+
+- `tools/` — cross-mod PowerShell tooling and the canonical shared mod files
+
+The built-in conventions already give the right answer here (`tools/` is a recognised home; a stray
+script dropped at the root gets flagged), so adding a second bullet purely to switch enforcement on
+would be ceremony. The numbered `NN-*.md` guides sitting flat at the root are correct — the root is
+for configuration and docs, and that is what they are.
+
+Each `mods/<Name>/` is a separate repo and declares its own Layout; see the note on the two
+conventions this workspace mandates (responsibility folders under `src/`, `pack.ps1` at the mod root) in
+[CLAUDE.md](CLAUDE.md).
+
 ## Components (root repo)
 
 | Component | Responsibility | Key files | Seam (where change lands) |
@@ -48,9 +64,11 @@ version-single-source release chain, the Nexus page pipeline — is described in
 ## Conventions
 
 - Numbered guides are ordered by reading sequence, not priority; `07` is the real "start here".
-- Each mod is self-contained: `pack.ps1` and `Directory.Build.props` at its root, plugin `.cs`
-  **directly in `src/`** (no `src/<ModName>/`). Those two shared files are kept byte-identical across
-  mods by `tools/sync-mod-files.ps1`. See [docs/GOTCHAS.md](docs/GOTCHAS.md).
+- Each mod is self-contained: `pack.ps1` and `Directory.Build.props` at its root, `src/Plugin.cs`
+  beside the `.csproj`, and every other `.cs` in a responsibility folder — `src/game/`, `src/ui/`,
+  `src/core/` (a mod uses only the subset it needs). Never `src/<ModName>/`: the repo already names
+  the mod. Those two shared files are kept byte-identical across mods by `tools/sync-mod-files.ps1`.
+  See [docs/GOTCHAS.md](docs/GOTCHAS.md).
 - Commit identity for this repo and mods: `dirtyredz <7119499+dirtyredz@users.noreply.github.com>`.
 
 ## Where to find things
