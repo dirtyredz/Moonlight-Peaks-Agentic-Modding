@@ -27,8 +27,14 @@ Scope every sweep with `git ls-files --cached --others --exclude-standard` — i
   `1.0.0`. Never hardcode a version in `Plugin.cs`. See [docs/DECISIONS.md](docs/DECISIONS.md).
 - **Mod layout:** `src/Plugin.cs` (the BepInEx entry point) sits beside the `.csproj`; every other
   `.cs` lives in a responsibility folder — `src/game/` (Harmony patches, `Game*` bridges, behaviour
-  guards), `src/ui/` (panels, widgets, sprites, icons, fonts), `src/core/` (domain logic, state,
-  config, diagnostics). A small mod uses only the subset it needs; never scaffold an empty folder.
+  guards), `src/ui/` (panels, widgets, sprites, icons, fonts), `src/core/` (the mod's own logic,
+  state and config). A small mod uses only the subset it needs; never scaffold an empty folder.
+  **The discriminator is game-type dependency, not role:** if a file's primary job is reading or
+  intercepting live game types it belongs in `src/game/` however you'd label it otherwise, and
+  `src/core/` should stay free of game types. Diagnostics are *not* a category — a diagnostic lives
+  beside the subject it inspects, so one that walks the game's UI hierarchy belongs in `game/` or
+  `ui/`, never `core/`. *(That clause used to say "diagnostics" belonged in `core/`; the 2026-09-01
+  review found it had licensed three game-internals readers into `core/` across three mods.)*
   Still never `src/<ModName>/` — the repo already names the mod. Docs + `pack.ps1` at mod root.
   Each mod's STRUCTURE.md declares this as an enforced `## Layout`, so a misplaced new file is
   flagged at creation. Namespaces stay flat (`namespace <ModName>`) — folders do not become

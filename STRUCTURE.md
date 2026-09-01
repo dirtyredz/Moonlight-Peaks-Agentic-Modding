@@ -67,7 +67,9 @@ conventions this workspace mandates (responsibility folders under `src/`, `pack.
 - Each mod is self-contained: `pack.ps1` and `Directory.Build.props` at its root, `src/Plugin.cs`
   beside the `.csproj`, and every other `.cs` in a responsibility folder — `src/game/`, `src/ui/`,
   `src/core/` (a mod uses only the subset it needs). Never `src/<ModName>/`: the repo already names
-  the mod. Those two shared files are kept byte-identical across mods by `tools/sync-mod-files.ps1`.
+  the mod. The discriminator is **game-type dependency**: a file whose primary job is reading or
+  intercepting live game types belongs in `src/game/`, and `src/core/` stays free of game types.
+  Diagnostics are not a category — they live beside whatever they inspect. Those two shared files are kept byte-identical across mods by `tools/sync-mod-files.ps1`.
   See [docs/GOTCHAS.md](docs/GOTCHAS.md).
 - Commit identity for this repo and mods: `dirtyredz <7119499+dirtyredz@users.noreply.github.com>`.
 
