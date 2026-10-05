@@ -6,7 +6,7 @@ How to work in this repo. Orientation lives in the doc set — read those, don't
 - **[STRUCTURE.md](STRUCTURE.md)** — where things live; the two-layer git layout.
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — how the modding/release system works.
 - **[docs/DECISIONS.md](docs/DECISIONS.md) · [FEATURES.md](docs/FEATURES.md) ·
-  [ROADMAP.md](docs/ROADMAP.md) · [BACKLOG.md](docs/BACKLOG.md) · [GOTCHAS.md](docs/GOTCHAS.md)**
+  [ROADMAP.md](docs/ROADMAP.md) · work items (`dk list`) · [GOTCHAS.md](docs/GOTCHAS.md)**
 
 ## This is a multi-repo workspace
 
@@ -55,3 +55,10 @@ The root repo is gated (pre-push hook, installed 2026-08-22). Edit/debug freely;
 once at **push** on the accumulated change, not per edit or per commit. Commit freely at logical
 boundaries; Claude runs the review and pushes (asking first) when work is ready. `/gate status` shows
 what's pending. Nested mod repos are gated on their own when they warrant it.
+
+## Work items (Docket)
+
+Track work in `docs/items/` through `dk`. Use filtered `dk list --json` and `dk show`; use `add`, `set`,
+and `link` for changes. Never invent IDs or ranks. Claim work in the current worktree, release it when
+finished, and run `dk check` before pushing. Drop items instead of deleting them. Living docs remain
+ordinary Markdown.

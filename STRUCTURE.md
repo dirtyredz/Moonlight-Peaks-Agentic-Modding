@@ -78,12 +78,12 @@ conventions this workspace mandates (responsibility folders under `src/`, `pack.
 - "How do I set up / decompile / patch?" → `03`, `04`, `09`.
 - "What are the rules for UI / colour / saves?" → `10`, `16`, `17`, `11`.
 - "How do I version / package / publish?" → `12`–`15` + the mod's `RELEASING.md`.
-- "What's the plan / what's next?" → [docs/ROADMAP.md](docs/ROADMAP.md), [docs/BACKLOG.md](docs/BACKLOG.md).
+- "What's the plan / what's next?" → [docs/ROADMAP.md](docs/ROADMAP.md), the Docket work items (`dk list`).
 
 ## Structural debt
 
 The root repo's *content* is healthy; the **cross-mod tooling** it standardizes has drifted. Full
-list with priorities in [docs/BACKLOG.md](docs/BACKLOG.md). Headlines:
+list with priorities: `dk list` (Docket). Headlines:
 
 - ~~**11 divergent `pack.ps1` copies**~~ **RESOLVED 2026-08-22.** `pack.ps1` is now a generic script
   (derives mod name/version/paths at runtime) kept in `tools/pack.template.ps1` and distributed

@@ -54,3 +54,11 @@ numbered guides and prior sessions.
   and decompiled game code out of anything published.
 
 _Living doc — refresh with /project-docs when it drifts._
+
+## Moved from the backlog (2026-10-05)
+
+Moved verbatim from the old `docs/BACKLOG.md` when it moved into Docket.
+
+From the old backlog "Notes" section:
+- The standalone-repo constraint ([DECISIONS.md](DECISIONS.md)) is the root cause of the P0/P1
+  duplication — solutions must generate-into-each-mod, not centralize-into-one-file.
