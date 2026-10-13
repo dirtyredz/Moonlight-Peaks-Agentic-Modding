@@ -224,110 +224,6 @@ estimate only when the path is `Auto`-gated with no player requirement.
   of this for the almanac. **Read them before writing any UI** — there may be a formatter to
   reuse.
 
-### Rung 5 — Bigger UI — 🔨 IN PROGRESS
-
-Make the small text readable. Explored, built and run on 2026-08-04, driven by a real player on
-this machine who finds the default type too small. Source in
-[mods/BiggerUI](mods/BiggerUI/README.md); **v0.2.0** scales font sizes, after **v0.1.0** scaled
-canvases and wrecked the display.
-
-**The lesson, and it generalises past this mod:** scaling every `CanvasScaler` is not the same
-as scaling the UI. The run found eight canvases, and only two (`SharedCanvas`, `MenuCanvas`)
-were the readable interface. The rest were the mouse cursor, a safe-area boundary whose 800x600
-reference became 640x480 — black band at the bottom, layout not fitting, the window resizing to
-a tiny resolution — a canvas literally named `UnscaledCanvas`, and, worst, **two canvases
-belonging to other installed mods.**
-
-Three rules, none of them specific to this mod:
-
-1. **Allowlist, never sweep.** `FindObjectsOfTypeAll` reaches things you do not own.
-2. **Never touch another mod's UI by default.**
-3. **Match names exactly.** `Canvas` as a substring matches `MinimapCanvas` and `:: CANVAS`.
-
-This is the first idea here with a **named user** rather than a download count behind it,
-and the first that is an accessibility feature rather than a convenience one.
-
-#### Gap check (full sweep, 2026-08-04)
-
-**Confirmed absent, twice over.**
-
-- **Nexus**: all 88 mods read sorted by date; keyword searches for `font` (0 results),
-  `scale` (0), `text` (2 — both *texture* frameworks), `UI` (4 — QuickSpells, Museum
-  donations, item spawner, Extra Tooltip). Nothing scales the UI. The whole
-  **User Interface** category is tooltips, minimap, museum tracker, mouse tweaks, mod menu,
-  item value, stack-to-storage, portrait studio — and Chest Labels. **No accessibility mod
-  of any kind exists for this game.**
-- **The game itself has no such setting.** `SettingsGameplayScreen` offers exactly eight:
-  clock format, interaction prompts, speech bubbles, controller vibration, text animation,
-  language, day duration, portrait style. `SettingsVideoScreen` offers resolution, screen
-  mode, VSync, render scale, framerate. `AppSettingsLibrary` confirms that is the complete
-  set. There is no text size and no UI scale, so this is not a mod competing with a built-in
-  option — it is filling a hole in the base game.
-
-#### What the decompile settled
-
-- **The UI is `CanvasScaler`-driven, and the game does not fight you.** `UIAspectRatioSizer`
-  is `[RequireComponent(typeof(CanvasScaler))]` and runs every frame — but it only ever
-  writes `matchWidthOrHeight` (lerped between 1.6 and 2.33 aspect). It never touches
-  `referenceResolution` or `scaleFactor`. **Set those once and they stay set.** That is the
-  finding the whole idea rests on: no Harmony patch, no per-frame re-apply fight.
-- **The developers already picked a "bigger" number: 1.3x.** `UITouchInputOverrides` exists
-  for the touch builds and multiplies both `transform.localScale` and
-  `TextMeshProUGUI.fontSize` by a default `1.3f`. Their own answer to "make it readable on a
-  small screen" is a good starting default and a good upper sanity bound.
-  *(Aside, harmless to us: its font branch reads `if (overrideFontSize && !TryGetComponent(...out var component))` and
-  then dereferences `component` — it can only run when the component is null. PC never
-  enables it.)*
-- **Text stays crisp when scaled.** Everything is TextMeshPro SDF, not bitmap — upscaling
-  costs nothing in quality.
-
-#### Two approaches, and why one of them is a trap
-
-**A. Scale the canvases** *(recommended)* — walk `CanvasScaler`s and divide
-`referenceResolution` (or multiply `scaleFactor` for constant-pixel canvases) by the chosen
-factor. Panels, icons, buttons and text all grow together, so **layout cannot break**: nothing
-overflows a box that grew with it, hit areas follow the RectTransforms automatically, and the
-cost is one pass, not a per-frame loop. The trade is screen real estate — lists show fewer
-rows, and edge-anchored HUD eats more of the view.
-
-**B. Multiply `fontSize` on every text** *(what "bump the font up" sounds like)* — grows text
-inside boxes that did **not** grow. Expect clipped buttons, truncated labels and re-wrapped
-list rows, worst exactly where text is longest. Also has to track originals per component or
-it compounds on every re-apply, and has to keep re-applying as screens load. Worth keeping
-only as a targeted supplement for specific elements that still read small after A.
-
-Start with A. It is less code, less risk, and closer to what "everything is bigger" means.
-
-#### Design sketch
-
-- Config: a single `Scale` float, 1.0–2.0, default 1.25. **No hotkey** — a scale setting is
-  its own interface, and the config entry's `SettingChanged` event already makes an in-game
-  editor apply it live, which is the same tuning loop without a keybind to remember or
-  collide with.
-- Apply over `Resources.FindObjectsOfTypeAll<CanvasScaler>()` so inactive screens are caught
-  too; always compute from a **remembered original** per instance, never from the current
-  value. Re-apply on scene load and when new canvases appear (screens load via Addressables).
-- Per-canvas exclusion list in config, for the minigames — Embroidery, Nokturna and Pottery
-  have their own canvases and their own assumptions about fitting the screen.
-- **Writes nothing to the save.** Purely visual, removable at any time — say so on the mod
-  page, the way Far Sight does.
-- [Mod Menu](https://www.nexusmods.com/moonlightpeaks/mods/98) already adds a Mods button to
-  the pause menu for compatible BepInEx mods. A slider there is the right home for this
-  eventually: an accessibility setting you can only change by editing a config file is a
-  worse accessibility setting.
-
-#### Open questions, all answerable in one launch
-
-- How many canvases exist, and which `ScaleMode` each uses.
-- Whether world-space text — speech bubbles, `WorldUIScreen` / `WorldUIWidget` — sits on a
-  separate canvas that a screen-space scale misses. If so it needs its own handling, and it
-  matters: dialogue is the most-read text in the game.
-- Where the first thing breaks as the factor climbs (full-width HUD is the likely first
-  casualty).
-
-A ~30-line diagnostic pass that logs every canvas, its scaler mode and its reference
-resolution answers all three before any real code is written.
-
 ### Rung 6 — Health Bars on Trees and Rocks — 🔨 IN PROGRESS
 
 Added and started 2026-08-04. Show how much a tree, stump or rock has left — **but only while
@@ -497,7 +393,7 @@ buildings and states on its own page that crops are excluded *because their wate
 records aren't safe*. This mod is therefore arguing against an incumbent's published reason for
 not doing it, so the name should imply **the plant survives the move**. "Transplant" is the
 literal horticultural term for exactly that operation and carries the claim for free. It costs
-the two-word pattern shared by Chest Labels, Plant Peek, Last Swing, Coffin Break and Bigger UI
+the two-word pattern shared by Chest Labels, Plant Peek, Last Swing and Coffin Break
 — a real but acceptable trade.
 
 The subtitle is not a search-vs-differentiation tradeoff: *move*, *planted*, *crops* and
@@ -641,8 +537,7 @@ From the full 88-mod sweep, 2026-08-02. Grouped so you can spot occupied territo
 hiding, crop chore automation, auto-sell. World-hover plant growth info was on this list and is
 now being built as [Plant Peek](mods/PlantPeek/README.md).
 
-**Also empty as of the 2026-08-04 sweep**: UI/text scaling and accessibility generally
-(Rung 5), AFK/idle handling, and **any display of a world object's remaining health**
+**Also empty as of the 2026-08-04 sweep**: AFK/idle handling, and **any display of a world object's remaining health**
 (Rung 6 — `health`, `damage`, `durability` and `chop` all return zero results), and **moving
 planted crops in decorate mode** (Rung 7 — `plant` returns 3 results, none of which move
 anything, and Serena's Conjuring explicitly excludes crops from its building-mover).
@@ -674,10 +569,7 @@ one idea substantially cheaper than it was.
    prediction held: reusing `HoverLabel.cs` made it cheap, and the remaining work really is
    reading `GrowablePersistence` and formatting requirements. See
    [mods/PlantPeek](mods/PlantPeek/README.md).
-2. ~~**Bigger UI & Text**~~ (Rung 5, added 2026-08-04). **Taken — in progress at v0.4.0.**
-   It jumped the queue for a reason the download counts can't show: a specific person who
-   wants to play this game and finds the text too small.
-3. ~~**Health Bars on Trees and Rocks**~~ (Rung 6, added 2026-08-04). **Done in a day —
+2. ~~**Health Bars on Trees and Rocks**~~ (Rung 6, added 2026-08-04). **Done in a day —
    [Last Swing](mods/LastSwing/README.md) v0.2.0 works in game.** The "cheapest idea on this
    page" call was right, and by a wide margin: five source files, no Harmony patch, and it ran
    correctly the first time it was launched — the only mod here that has. The reason is worth
@@ -687,15 +579,15 @@ one idea substantially cheaper than it was.
    mod, look for whatever the game already tracks as "the thing being pointed at".
    `GameWorldUIScreen` was **not** used — see the mod's README for why, and treat it as the
    first thing to revisit.
-4. **Move Planted Crops in Decorate Mode** (Rung 7, added 2026-08-04). **Researched, not
+3. **Move Planted Crops in Decorate Mode** (Rung 7, added 2026-08-04). **Researched, not
    started.** The strongest candidate on this list right now, for a reason none of the others
    have: the scene's most-downloaded decorate mod publicly documented *not* doing it. The gate
    is one method, there is no hover system to build, and the whole difficulty is a single
    knowable fact — watering is keyed by cell, not by plant. See
    [mods/Transplant/research](mods/Transplant/research/01-moving-growables.md).
-5. **Photo Mode.** Still unclaimed after a third full sweep. Shares little with what has been
+4. **Photo Mode.** Still unclaimed after a third full sweep. Shares little with what has been
    built, so it is mostly fresh work — but it is a clean, self-contained gap.
-6. ~~**Cross-chest item search.**~~ Demoted. Catalog QoL already searches storage screens
+5. ~~**Cross-chest item search.**~~ Demoted. Catalog QoL already searches storage screens
    including farm storage; only cross-*placed-chest* locating is missing, and Craft from
    Chests blunts even that. See the note under "Also viable".
 
@@ -708,7 +600,7 @@ Before committing to any idea, once the game is installed:
 
 1. Decompile `Vampire.Runtime.dll` (ILSpy)
 2. Search for the class that owns the behavior
-3. Look at the method you'd need to patch
+2. Look at the method you'd need to patch
 
 **If it's a clean public method** → the mod is a weekend.
 **If the logic is buried inside a 300-line `Update()`** → pick a different idea.

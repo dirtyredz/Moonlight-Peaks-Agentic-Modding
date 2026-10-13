@@ -12,8 +12,6 @@ fixes: []
 blocked_by: []
 relates: []
 ---
-# `BiggerUI` has no `pack.ps1`
+# A retired mod had no pack.ps1 (moot)
 
-From docs/BACKLOG.md (P0)
-- [x] **`BiggerUI` has no `pack.ps1`.** ~~Add one~~ — moot: BiggerUI was **retired 2026-08-22** (never
-      published, unmaintained). Exclude it from the pack.ps1 unify task.
+Moot: the mod was retired and removed from the workspace. Dropped.

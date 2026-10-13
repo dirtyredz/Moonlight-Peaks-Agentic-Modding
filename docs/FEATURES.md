@@ -24,12 +24,6 @@ Versions/statuses mirror [../README.md](../README.md) — update both together.
 _None right now._ Note: FormLock, LastSwing, and ModNook each carry a committed-but-unpublished
 feature on top of their live release — see [BACKLOG.md](BACKLOG.md).
 
-## Retired
-
-| Mod | Ver | Status |
-|---|---|---|
-| BiggerUI | 0.10.0 | scaled UI font sizes for readability. Built and deployed but **never published**; no longer maintained (retired 2026-08-22). Repo kept at [github.com/dirtyredz/Bigger-UI](https://github.com/dirtyredz/Bigger-UI) for its bug write-ups. |
-
 ## Shared tooling / capabilities
 
 - **nexus-publish skill** — Chrome automation to publish/update a mod page, restyle a description, or

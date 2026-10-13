@@ -11,16 +11,13 @@
         pwsh tools/sync-mod-files.ps1          # write any out-of-date file into every mod
         pwsh tools/sync-mod-files.ps1 -Check   # report drift and exit 1 if any (no writes) - for CI
 
-    A target is any directory under mods/ with a .csproj under src/, except mods named in $Retired.
+    A target is any directory under mods/ with a .csproj under src/.
 #>
 
 [CmdletBinding()]
 param([switch]$Check)
 
 $ErrorActionPreference = 'Stop'
-
-# Mods that are retired / should not carry the standard shared files. See docs/FEATURES.md.
-$Retired = @('BiggerUI')
 
 # Canonical source (basename in tools/) -> destination path relative to each mod root.
 $Files = @(
@@ -46,8 +43,6 @@ foreach ($f in $Files) {
 
 $drift = @()
 foreach ($mod in Get-ChildItem $modsDir -Directory | Sort-Object Name) {
-    if ($Retired -contains $mod.Name) { Write-Host "skip   $($mod.Name) (retired)"; continue }
-
     $csproj = Get-ChildItem -Path (Join-Path $mod.FullName 'src') -Filter '*.csproj' -File `
         -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $csproj) { Write-Host "skip   $($mod.Name) (no src/*.csproj)"; continue }

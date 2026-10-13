@@ -11,8 +11,6 @@ the five-minute check in `08-mod-ideas.md`.
 - **Unpublished features to ship**: FormLock, LastSwing, ModNook each have a committed feature awaiting
   test → version bump → release. See [BACKLOG.md](BACKLOG.md).
 
-> **BiggerUI retired** (2026-08-22) — never published; no longer maintained. See [FEATURES.md](FEATURES.md#retired).
-
 ## Next — mod ideas still open
 
 From the ranked ladder, most rungs are shipped. Genuinely fresh gaps that remain:

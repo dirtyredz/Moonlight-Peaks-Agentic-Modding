@@ -7,7 +7,6 @@
         Git     count of uncommitted changes in the mod's repo
         Remote  ahead/behind its upstream (+ahead / -behind), or 'no upstream'
         Sync    do pack.ps1 and Directory.Build.props match the tools/ canonicals? else which drift
-        (retired mods are flagged and skipped for Sync)
 
     Usage:
         pwsh tools/status-mods.ps1
@@ -17,8 +16,6 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-
-$Retired = @('BiggerUI')
 
 $toolsDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root     = Split-Path -Parent $toolsDir
@@ -40,7 +37,6 @@ $canonical = @{
 
 $rows = foreach ($mod in Get-ChildItem $modsDir -Directory | Sort-Object Name) {
     $name       = $mod.Name
-    $isRetired  = $Retired -contains $name
 
     $csproj = Get-ChildItem -Path (Join-Path $mod.FullName 'src') -Filter '*.csproj' -File `
         -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -70,17 +66,12 @@ $rows = foreach ($mod in Get-ChildItem $modsDir -Directory | Sort-Object Name) {
         $remote = if ($parts.Count) { $parts -join ' ' } else { 'up to date' }
     }
 
-    # Sync drift vs canonicals (retired mods opt out).
-    if ($isRetired) {
-        $sync = 'retired'
+    # Sync drift vs canonicals.
+    $off = @()
+    foreach ($f in 'pack.ps1', 'Directory.Build.props') {
+        if ((Get-Sha (Join-Path $mod.FullName $f)) -ne $canonical[$f]) { $off += $f }
     }
-    else {
-        $off = @()
-        foreach ($f in 'pack.ps1', 'Directory.Build.props') {
-            if ((Get-Sha (Join-Path $mod.FullName $f)) -ne $canonical[$f]) { $off += $f }
-        }
-        $sync = if ($off.Count) { $off -join ',' } else { 'ok' }
-    }
+    $sync = if ($off.Count) { $off -join ',' } else { 'ok' }
 
     [PSCustomObject]@{
         Mod    = $name
@@ -94,7 +85,7 @@ $rows = foreach ($mod in Get-ChildItem $modsDir -Directory | Sort-Object Name) {
 
 $rows | Format-Table -AutoSize | Out-Host
 
-$drifted = @($rows | Where-Object { $_.Sync -ne 'ok' -and $_.Sync -ne 'retired' })
+$drifted = @($rows | Where-Object { $_.Sync -ne 'ok' })
 $dirtyMods = @($rows | Where-Object { $_.Git -like '*changed*' })
 Write-Host ("Summary: {0} mods, {1} with drift, {2} with uncommitted changes." -f `
     $rows.Count, $drifted.Count, $dirtyMods.Count)

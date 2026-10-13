@@ -1,7 +1,7 @@
 # Moonlight Peaks Modding Notes
 
 Working notes on the Moonlight Peaks mod scene and how mods are actually built — and the
-twelve mods built from them (eleven published, one retired).
+eleven mods built from them, all published.
 
 **Snapshot date:** 2026-08-04. The game launched 2026-07-07, so everything here is
 about a month old and moving fast — re-check numbers and tool versions before relying on them.
@@ -30,7 +30,7 @@ about a month old and moving fast — re-check numbers and tool versions before 
 
 ## Mods
 
-Eleven published, one retired (Bigger UI). Root docs (`01`–`17`) are general and apply to every mod; each
+Eleven published. Root docs (`01`–`17`) are general and apply to every mod; each
 mod has its own directory under `mods/` with its own README, research notes, source and
 release process.
 
@@ -47,7 +47,6 @@ release process.
 | [mods/PurrtasticPalette](mods/PurrtasticPalette/README.md) | 1.1.0 | 🚀 [Nexus mod 142](https://www.nexusmods.com/moonlightpeaks/mods/142) — recolours Cat Form's fur, whiskers, eyes and trail |
 | [mods/FangtasticPalette](mods/FangtasticPalette/README.md) | 1.0.0 | 🚀 [Nexus mod 143](https://www.nexusmods.com/moonlightpeaks/mods/143) — recolours Bat Form's body, wings, face and trail |
 | [mods/DeadReckoning](mods/DeadReckoning/README.md) | 1.1.0 | 🚀 [Nexus mod 144](https://www.nexusmods.com/moonlightpeaks/mods/144) — floating skull that leads you to a tracked NPC, place or map pin |
-| [mods/BiggerUI](mods/BiggerUI/README.md) | 0.10.0 | 🪦 retired; scaled UI font sizes for readability, never published |
 
 Page copy for the published mods lives in each mod's `NEXUS.md` (the readable draft) and `nexus-paste.md`
 (the unwrapped version that actually goes into the upload form). What they must agree on is in
