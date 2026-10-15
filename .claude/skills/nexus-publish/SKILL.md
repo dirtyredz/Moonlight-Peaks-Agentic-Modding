@@ -41,9 +41,10 @@ of the edit form and modify that.
 | Transplant | 126 | `transplant` |
 | Mod Nook | 127 | `modnook` |
 | Purrtastic Palette | 142 | `purrtasticpalette` |
+| Dead Reckoning | 144 | `deadreckoning` |
 
 Config files are `BepInEx/config/com.dirtyredz.moonlightpeaks.<suffix>.cfg`.
-BiggerUI is unpublished. Fangtastic Palette is published too — **fill its ID here when you next touch it**
+Fangtastic Palette is published too — **fill its ID here when you next touch it**
 (not captured yet). This table has been stale before; confirm the ID from the mod's edit URL.
 
 ---
@@ -295,10 +296,22 @@ and lifting auth tokens out of a browser is off-limits regardless. In-page fetch
   (Captured the `OPTIONS` 204 preflight; the POST body still not captured.)
 
 **Why bodies keep eluding capture:** `read_network_requests` here surfaced mostly the CORS **preflights**,
-not the real PUT/POST with payloads. Next run, to get the shapes: call `read_network_requests{clear:true}`
-immediately before "Save file", then read again right after with `urlPattern:"flamework/mods/save"` and
-look for the `POST` (method-filter, not just the OPTIONS), and likewise `v3/uploads` for the PUT — do it
-**before any navigation**, since the log clears on navigate.
+not the real PUT/POST with payloads. **Confirmed again 2026-08-24 (DR 144 → 1.2.1) with correct timing:**
+cleared the log immediately before "Save file", read immediately after the click and again 3s later,
+no navigation in between — the reader showed only a tracking POST; the `flamework/mods/save` POST (and
+the `v3/uploads` PUT) never appeared at all. This reader appears simply not to surface those calls, so
+timing tweaks won't fix it. **Next run, capture differently:** monkey-patch from inside the page *before*
+clicking Save — `const of = window.fetch; window.fetch = (u,o) => (window.__cap ??= []).push({u:String(u),
+m:o?.method, b:o?.body}) && of(u,o);` (and the same for `XMLHttpRequest.prototype.send`/`open` if fetch
+shows nothing) — then click Save and read `window.__cap` via `javascript_tool`.
+
+**Form-driving shortcut (verified 2026-08-24, DR 144 → 1.2.1):** synthetic `KeyboardEvent`s dispatched
+via `javascript_tool` drive the whole headless-UI form reliably — no `computer` clicks or focus/key
+round-trips needed. `.click()` is ignored but keyboard events are not: open the combobox with
+`el.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',keyCode:40,bubbles:true,cancelable:true}))`,
+select with an `Enter` keydown; flip a checkbox with `focus()` + keydown/keyup of `{key:' ',code:'Space',
+keyCode:32}` on the control (re-read `aria-checked` after). The `computer` key path (focus, then a
+separate key call) failed here — focus is lost between tool calls.
 
 **The fast path once the `save` body is known:** run an in-page `fetch('https://next.nexusmods.com/api/
 flamework/mods/save', {method:'POST', credentials:'include', body:...})` via `javascript_tool` — it
