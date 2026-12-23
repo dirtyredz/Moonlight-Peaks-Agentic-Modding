@@ -22,7 +22,8 @@ Shared, untracked-or-output siblings: `dist/` (packaged release zips from every 
 
 ## Architecture at a glance
 
-The root repo has no build; it's read. The *system* it documents — BepInEx plugins, the
+Run `powershell -NoProfile -ExecutionPolicy Bypass -File tools/test-mods.ps1` to build and run all standalone suites with deployment disabled. Results go to `.tmp/test-mods.log`.
+The *system* this workspace documents — BepInEx plugins, the
 version-single-source release chain, the Nexus page pipeline — is described in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -50,7 +51,7 @@ conventions this workspace mandates (responsibility folders under `src/`, `pack.
 | **Our-setup / ideas** | This machine's capability + the idea ladder | `07-our-setup.md`, `08-mod-ideas.md` | `08` is the roadmap source ([docs/ROADMAP.md](docs/ROADMAP.md)) |
 | **Visual/data contracts** | Rules a mod must obey to look/behave native | `10`–`11`, `16`, `17` | read-before-you-code gates |
 | **Release + Nexus pipeline** | Versioning, packaging, page standard/style | `12`–`15` | the release workflow all mods share |
-| **Cross-mod tooling** | Canonical shared mod files, drift-free distribution, health dashboard | `tools/pack.template.ps1`, `tools/Directory.Build.props`, `tools/sync-mod-files.ps1`, `tools/status-mods.ps1` | edit a canonical file + re-run sync; add a column to status |
+| **Cross-mod tooling** | Canonical shared mod files, drift-free distribution, health dashboard and console tests | `tools/test-mods.ps1`, `tools/test-template/GameContracts.cs`, `tools/pack.template.ps1`, `tools/Directory.Build.props`, `tools/sync-mod-files.ps1`, `tools/status-mods.ps1` | edit a canonical file + re-run sync; add a column to status |
 | **Nexus-publish skill** | Drives Chrome to publish/update a mod page | `.claude/skills/nexus-publish/SKILL.md` | the publish automation |
 | **Repo meta** | How to work here + the multi-repo boundary | `CLAUDE.md`, `.gitignore` (excludes `mods/`, `dist/`, backups), this doc set | edit when conventions or the gate change |
 
@@ -69,7 +70,7 @@ conventions this workspace mandates (responsibility folders under `src/`, `pack.
   `src/core/` (a mod uses only the subset it needs). Never `src/<ModName>/`: the repo already names
   the mod. The discriminator is **game-type dependency**: a file whose primary job is reading or
   intercepting live game types belongs in `src/game/`, and `src/core/` stays free of game types.
-  Diagnostics are not a category — they live beside whatever they inspect. Those two shared files are kept byte-identical across mods by `tools/sync-mod-files.ps1`.
+  Diagnostics are not a category — they live beside whatever they inspect. The two root files and `tests/GameContracts.cs` are kept byte-identical across mods by `tools/sync-mod-files.ps1`.
   See [docs/GOTCHAS.md](docs/GOTCHAS.md).
 - Commit identity for this repo and mods: `dirtyredz <7119499+dirtyredz@users.noreply.github.com>`.
 
@@ -94,6 +95,5 @@ list with priorities: `dk list` (Docket). Headlines:
   identical content; the drift was whitespace + two copies mislocated in `src/` (CoffinBreak,
   PlantPeek). Now canonical in `tools/Directory.Build.props`, at each mod's root, distributed
   byte-identical by `tools/sync-mod-files.ps1`.
-- **No root build-all / status tooling** — packing and health-checking is manual, per folder.
 
 _Living doc — refresh with /project-docs when it drifts._

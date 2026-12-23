@@ -6,7 +6,7 @@
         Dist    is dist/<Mod>-<Ver>.zip present (mod's own dist/ or the shared root dist/)?
         Git     count of uncommitted changes in the mod's repo
         Remote  ahead/behind its upstream (+ahead / -behind), or 'no upstream'
-        Sync    do pack.ps1 and Directory.Build.props match the tools/ canonicals? else which drift
+        Sync    do shared files match the tools/ canonicals? else which drift
 
     Usage:
         pwsh tools/status-mods.ps1
@@ -31,6 +31,7 @@ function Get-Sha([string]$path) {
 
 # Canonical hashes for the synced shared files.
 $canonical = @{
+    'tests/GameContracts.cs' = Get-Sha (Join-Path $toolsDir 'test-template/GameContracts.cs')
     'pack.ps1'              = Get-Sha (Join-Path $toolsDir 'pack.template.ps1')
     'Directory.Build.props' = Get-Sha (Join-Path $toolsDir 'Directory.Build.props')
 }
@@ -51,15 +52,16 @@ $rows = foreach ($mod in Get-ChildItem $modsDir -Directory | Sort-Object Name) {
 
     # Git: uncommitted count + ahead/behind upstream. --no-optional-locks keeps this strictly
     # read-only (plain 'git status' can refresh .git/index).
-    $statusOut = git --no-optional-locks -C $mod.FullName status --porcelain 2>$null
+    $status = @(git --no-optional-locks -C $mod.FullName status --porcelain=v2 --branch)
+    $statusOut = $status -notmatch '^# '
     $gitCol = if ($LASTEXITCODE -ne 0) { 'git error' }
               elseif ($statusOut)      { "$(@($statusOut).Count) changed" }
               else                     { 'clean' }
 
     $remote = 'no upstream'
-    $counts = git --no-optional-locks -C $mod.FullName rev-list --left-right --count '@{upstream}...HEAD' 2>$null
-    if ($LASTEXITCODE -eq 0 -and $counts) {
-        $behind, $ahead = $counts -split '\s+'
+    $counts = $status -match '^# branch\.ab '
+    if ($counts -and $counts[0] -match '^# branch\.ab \+(\d+) -(\d+)$') {
+        $ahead, $behind = $Matches[1], $Matches[2]
         $parts = @()
         if ([int]$ahead -gt 0)  { $parts += "+$ahead" }   # commits to push
         if ([int]$behind -gt 0) { $parts += "-$behind" }  # commits to pull
@@ -68,7 +70,7 @@ $rows = foreach ($mod in Get-ChildItem $modsDir -Directory | Sort-Object Name) {
 
     # Sync drift vs canonicals.
     $off = @()
-    foreach ($f in 'pack.ps1', 'Directory.Build.props') {
+    foreach ($f in $canonical.Keys) {
         if ((Get-Sha (Join-Path $mod.FullName $f)) -ne $canonical[$f]) { $off += $f }
     }
     $sync = if ($off.Count) { $off -join ',' } else { 'ok' }

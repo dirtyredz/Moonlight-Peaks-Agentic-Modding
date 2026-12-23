@@ -6,6 +6,7 @@
     Synced files (canonical in tools/  ->  path in each mod):
         pack.template.ps1      ->  pack.ps1                (generic packer)
         Directory.Build.props  ->  Directory.Build.props   (game paths + version target)
+        test-template/GameContracts.cs -> tests/GameContracts.cs
 
     Usage (from anywhere):
         pwsh tools/sync-mod-files.ps1          # write any out-of-date file into every mod
@@ -21,6 +22,7 @@ $ErrorActionPreference = 'Stop'
 
 # Canonical source (basename in tools/) -> destination path relative to each mod root.
 $Files = @(
+    @{ Source = 'test-template/GameContracts.cs'; Dest = 'tests/GameContracts.cs' }
     @{ Source = 'pack.template.ps1';     Dest = 'pack.ps1' }
     @{ Source = 'Directory.Build.props'; Dest = 'Directory.Build.props' }
 )
@@ -59,6 +61,7 @@ foreach ($mod in Get-ChildItem $modsDir -Directory | Sort-Object Name) {
             Write-Host "DRIFT  $($mod.Name)/$($f.Dest)$tag"
         }
         else {
+            [void][System.IO.Directory]::CreateDirectory((Split-Path -Parent $destPath))
             [System.IO.File]::WriteAllBytes($destPath, $f.Bytes)
             Write-Host "update $($mod.Name)/$($f.Dest)$tag"
         }
