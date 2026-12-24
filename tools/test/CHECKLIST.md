@@ -12,6 +12,22 @@ lease 2. Test only in a **new** save whose farm name starts with `ZZTEST` (e.g. 
 - Each mod: check `BepInEx\LogOutput.log` for its errors first. Hotkeys below are the build-host `.cfg`
   values on 12-24; re-read the cfg if a key does nothing.
 
+## FormGrant keys
+Single taps, only on a `ZZTEST` farm, only while the player is free (no menu or dialogue; otherwise
+LogOutput says `Refused: ...`). Every action logs `Farm '<name>': <result>`.
+
+| Key | Does |
+|---|---|
+| F10 | Grant Cat and Bat form items |
+| F1 / F2 / End | Cat form / Bat form / human (the calls the form wheel makes) |
+| Home | Forageable just ahead: interact to collect (`PlayerPickupState`) |
+| PageUp | Bare-hand harvest node just ahead: interact to collect (`PlayerHarvestState`) |
+| PageDown | Teleport to an outdoor farm plot (Bat needs outdoors) |
+
+The first Home or PageUp searches the game's items and can take a while: wait for `Spawned`.
+Walking over a loose or dropped item does **not** test FormLock: that pickup never leaves the default
+state. The tutorial cannot be marked complete; PageDown avoids the room-enter event.
+
 ## Before the lease (not counted)
 1. Build (game DLLs copied to a gitignored folder):
    `dotnet build tools/test/FormGrant -c Release -p:MoonlightPeaksGamePath=<copy of the game>`
@@ -27,9 +43,9 @@ lease 2. Test only in a **new** save whose farm name starts with `ZZTEST` (e.g. 
 | Launch | 8 | Back up saves, Cloud off, launch, main menu | LogOutput lists 11 mods + `TEST-ONLY plugin loaded`, no errors |
 | New game | 5 | New game, farm name `ZZTEST1`, get through the intro until you can walk and open the pause menu | Player controllable |
 | ModNook | 3 | Pause > Mod Nook. Open PurrtasticPalette, set `FurColor = #00C000`. Open Mod Nook's page, change a value, Reset, confirm. Esc back to pause, close | Panel opens, value saves, Reset restores, Esc does not also close pause |
-| Grant | 1 | Outdoors, press **F10** | On-screen `Cat granted, Bat granted`; the game's form wheel then offers both |
-| FormLock | 5 | Equip Cat (form wheel, game binding). Open inventory, **Drop** a stackable item, walk onto it. Then harvest a bare-hand bush/forageable if one is in reach | **Release gate:** item picked up AND cat form kept AND no stop/snap while walking through it; harvest keeps form. LogOutput shows `Suppressed CharacterMover.StopMove during form pickup` |
-| Palettes | 1 | While cat: screenshot fur. Switch to Bat outdoors: screenshot | Cat fur green; bat face orange, white fangs |
+| Grant | 1 | Indoors or out, press **F10**, then **F1** | `Cat granted, Bat granted`, then `Cat form on` (shout and LogOutput) |
+| FormLock | 5 | In cat form (F1): **Home**, wait for `Spawned <item>`, face it and interact (the key on the prompt, or click it). Then **PageUp**, same with the harvest node | **Release gate:** both collected, cat form kept (screenshot). LogOutput, after each `Spawned`: forageable shows `Keeping <Cat item> equipped through PlayerPickupState.` and `Suppressed CharacterMover.StopMove during form pickup.`; harvest shows `Keeping <Cat item> equipped through PlayerHarvestState.` Human form, a missing line or a `patch failed` error = FAIL |
+| Palettes | 1 | While cat: screenshot fur. **PageDown** (farm), wait for the load, **F2**, screenshot. **End** returns to human | Cat fur green; bat face orange, white fangs |
 | Cleanup | 7 | Exit game and Steam; delete `plugins\FormGrant`; restore the config copy; restore saves, hash-verify; Cloud on; switch Steam back to `seven_goblins`; release the desk | All restored |
 
 Total 30. CoffinBreak's pause badge may show while waiting (idle 60 s): note it if seen.
@@ -51,13 +67,9 @@ the mods whose targets the new game does not have yet. MoonlightTogether: not te
 PlantPeek's Left Alt complaint cannot be reproduced by key taps.
 
 ## Not verified without a game run
-- **Movement:** the desk `key` tool only taps; there is no click-to-move in the game code. If taps do
-  not move the player far enough, FormLock cannot be checked by computer use (needs key hold).
-- **Stutter:** screenshots cannot show a brief stop; the log line is the evidence, so a human look is
-  still the sure test.
-- F10 grant: items go through `GameInventory.AddItem`, but the intro may still block the form wheel.
-- Intro length, when the player is first outdoors (Bat needs it), farm-name length limit.
-- Whether forageables, a crop, a tree, a chest or tools are reachable right after the intro. Dropping
-  an inventory item is the only pickup target that does not depend on the map.
-- **Blocked (run of 12-24):** Start Game is hold-to-confirm (F or mouse held 0.6 s) and walking needs
-  held keys. Do not take a lease until the desk tools can hold (computer-use `dk-9cb7a34a`).
+- The FormGrant keys compile against the game DLLs but have never run in the game. In particular:
+  that an item with each interactable is found (`Spawn FAILED (no item with ...)` otherwise), that it
+  lands in reach, and that PageDown loads cleanly and does not start the Orlock tutorial.
+- Whether F1, F2, End, Home, PageUp or PageDown also trigger something in the game.
+- **Stutter:** screenshots cannot show a brief stop; the log line is the evidence.
+- Intro length and farm-name length limit. Start Game needs a held F or mouse; walking needs held keys.

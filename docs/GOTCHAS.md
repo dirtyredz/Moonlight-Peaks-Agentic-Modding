@@ -62,3 +62,9 @@ Moved verbatim from the old `docs/BACKLOG.md` when it moved into Docket.
 From the old backlog "Notes" section:
 - The standalone-repo constraint ([DECISIONS.md](DECISIONS.md)) is the root cause of the P0/P1
   duplication — solutions must generate-into-each-mod, not centralize-into-one-file.
+
+## Items and pickups
+
+- **Walking over a loose drop is not a "pickup state".** → `PlayerInteractor.ProcessPickups` collects a
+  `PickupView` without changing player state; `PlayerPickupState` runs only for a forageable grid
+  object (`PickupInteractable`) you interact with. → Test pickup patches with a forageable.

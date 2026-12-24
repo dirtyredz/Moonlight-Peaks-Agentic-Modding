@@ -26,6 +26,14 @@
       <HintPath>$(MoonlightPeaksManagedPath)\UnityEngine.InputLegacyModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Unity.ResourceManager">
+      <HintPath>$(MoonlightPeaksManagedPath)\Unity.ResourceManager.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.Addressables">
+      <HintPath>$(MoonlightPeaksManagedPath)\Unity.Addressables.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="Vampire.Runtime">
       <HintPath>$(MoonlightPeaksManagedPath)\Vampire.Runtime.dll</HintPath>
       <Private>false</Private>
