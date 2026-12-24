@@ -59,3 +59,5 @@ PlantPeek's Left Alt complaint cannot be reproduced by key taps.
 - Intro length, when the player is first outdoors (Bat needs it), farm-name length limit.
 - Whether forageables, a crop, a tree, a chest or tools are reachable right after the intro. Dropping
   an inventory item is the only pickup target that does not depend on the map.
+- **Blocked (run of 12-24):** Start Game is hold-to-confirm (F or mouse held 0.6 s) and walking needs
+  held keys. Do not take a lease until the desk tools can hold (computer-use `dk-9cb7a34a`).
