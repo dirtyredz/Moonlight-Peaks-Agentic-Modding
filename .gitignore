@@ -24,3 +24,7 @@ Desktop.ini
 .structure-review-paused
 .docket/
 .tmp/
+
+# Test-only tool build output
+tools/test/**/bin/
+tools/test/**/obj/

@@ -33,7 +33,8 @@ version-single-source release chain, the Nexus page pipeline — is described in
 Deliberately **not** an enforced contract. The placement hook activates only on two or more declared
 homes, and this repo has exactly one — everything else it tracks is markdown:
 
-- `tools/` — cross-mod PowerShell tooling and the canonical shared mod files
+- `tools/` — cross-mod PowerShell tooling and the canonical shared mod files; `tools/test/` holds
+  test-only in-game check aids, never shipped (the `FormGrant` plugin and `CHECKLIST.md`)
 
 The built-in conventions already give the right answer here (`tools/` is a recognised home; a stray
 script dropped at the root gets flagged), so adding a second bullet purely to switch enforcement on
