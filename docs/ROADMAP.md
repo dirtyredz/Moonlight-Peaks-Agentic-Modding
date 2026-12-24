@@ -31,7 +31,7 @@ priorities in [BACKLOG.md](BACKLOG.md).
 2. ✅ **Standardize `Directory.Build.props`** (2026-08-22) — canonical in `tools/`, at every mod root,
    synced byte-identical by the same tool.
 3. **Root mods tooling** — ✅ **status dashboard** (`tools/status-mods.ps1`) shipped 2026-08-22;
-   build-all / pack-all still open.
+   ✅ build-all / pack-all (`tools/build-all.ps1`, `tools/pack-all.ps1`).
 4. **Structure-review gate + living docs** — installed for the root 2026-08-22; extend per mod as
    they warrant it.
 

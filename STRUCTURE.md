@@ -23,6 +23,7 @@ Shared, untracked-or-output siblings: `dist/` (packaged release zips from every 
 ## Architecture at a glance
 
 Run `powershell -NoProfile -ExecutionPolicy Bypass -File tools/test-mods.ps1` to build and run all standalone suites with deployment disabled. Results go to `.tmp/test-mods.log`.
+`tools/build-all.ps1` builds every mod without deploying; `tools/pack-all.ps1` runs every mod's `pack.ps1` (replaces same-version zips). Both take `-DryRun`.
 The *system* this workspace documents — BepInEx plugins, the
 version-single-source release chain, the Nexus page pipeline — is described in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -51,7 +52,7 @@ conventions this workspace mandates (responsibility folders under `src/`, `pack.
 | **Our-setup / ideas** | This machine's capability + the idea ladder | `07-our-setup.md`, `08-mod-ideas.md` | `08` is the roadmap source ([docs/ROADMAP.md](docs/ROADMAP.md)) |
 | **Visual/data contracts** | Rules a mod must obey to look/behave native | `10`–`11`, `16`, `17` | read-before-you-code gates |
 | **Release + Nexus pipeline** | Versioning, packaging, page standard/style | `12`–`15` | the release workflow all mods share |
-| **Cross-mod tooling** | Canonical shared mod files, drift-free distribution, health dashboard and console tests | `tools/test-mods.ps1`, `tools/test-template/GameContracts.cs`, `tools/pack.template.ps1`, `tools/Directory.Build.props`, `tools/sync-mod-files.ps1`, `tools/status-mods.ps1` | edit a canonical file + re-run sync; add a column to status |
+| **Cross-mod tooling** | Canonical shared mod files, drift-free distribution, health dashboard, console tests, build-all / pack-all | `tools/test-mods.ps1`, `tools/test-template/GameContracts.cs`, `tools/pack.template.ps1`, `tools/Directory.Build.props`, `tools/sync-mod-files.ps1`, `tools/status-mods.ps1`, `tools/build-all.ps1`, `tools/pack-all.ps1`, `tools/mod-runner.ps1` | edit a canonical file + re-run sync; add a column to status |
 | **Nexus-publish skill** | Drives Chrome to publish/update a mod page | `.claude/skills/nexus-publish/SKILL.md` | the publish automation |
 | **Repo meta** | How to work here + the multi-repo boundary | `CLAUDE.md`, `.gitignore` (excludes `mods/`, `dist/`, backups), this doc set | edit when conventions or the gate change |
 

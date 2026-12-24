@@ -36,6 +36,9 @@ feature on top of their live release — see [BACKLOG.md](BACKLOG.md).
     `GenerateModBuildInfo` version target.
 - **`tools/status-mods.ps1`** — read-only health dashboard: per mod, its version, whether the matching
   `dist/<Mod>-<ver>.zip` exists, git dirty count, ahead/behind remote, and shared-file drift.
+- **`tools/build-all.ps1` / `tools/pack-all.ps1`** — build every mod (deployment-free) or run every
+  mod's `pack.ps1`; one failure does not stop the rest. `-DryRun` lists the work (and, for pack-all,
+  which zips it would replace). Logs go to `.tmp/`; shared loop in `tools/mod-runner.ps1`.
 - **Tastic Palette series** — reusable form-recolour methodology (Purrtastic→Fangtastic→planned
   Fintastic); see [ROADMAP.md](ROADMAP.md).
 

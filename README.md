@@ -85,6 +85,9 @@ root, `Directory.Build.props` beside them, and the plugin's `.cs` files **direct
 — no folder inside `src/` named after the mod. Not every mod has every file; `research/`,
 `tests/` and `TESTING.md` appear where they earned their place.
 
+**All mods at once.** `tools/build-all.ps1` builds every mod (no deploy) and `tools/pack-all.ps1`
+packs them all; both take `-DryRun`.
+
 ## Keep out of anything published
 
 - **`save-backup-*/`** — pre-modding save backups. They contain a Steam ID and personal save
