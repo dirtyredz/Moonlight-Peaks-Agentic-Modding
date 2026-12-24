@@ -25,7 +25,7 @@ namespace FormGrant
         {
             Log = Logger;
             Logger.LogWarning($"TEST-ONLY plugin loaded, '{FarmMarker}' farms only: F10 grant forms, F1 cat, F2 bat, " +
-                "End human, Home spawn forageable, PageUp spawn harvestable, PageDown go to farm. Remove after testing.");
+                "End human, Home spawn forageable, PageUp spawn harvestable. Remove after testing.");
         }
 
         private void Update()
@@ -42,8 +42,6 @@ namespace FormGrant
                 Spawn<PickupInteractable>();
             else if (UnityEngine.Input.GetKeyDown(KeyCode.PageUp))
                 Spawn<SingleHarvestInteractable>();
-            else if (UnityEngine.Input.GetKeyDown(KeyCode.PageDown))
-                Run(FarmTeleport.Go);
         }
 
         private void Spawn<T>() where T : Component
